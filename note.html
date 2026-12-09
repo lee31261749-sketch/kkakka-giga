@@ -49,7 +49,7 @@
       animation: fadeIn 0.25s ease-out forwards;
     }
 
-    /* 인쇄(PDF): 요약노트만, 여백 0 — 1단원 한 장 / 2+3단원 한 장 / 4~5단원 / 6단원 */
+    /* 인쇄(PDF): 요약노트만, 여백 0 — 1단원 한 장 / 2+3단원 한 장 / 4단원 한 장 / 5+6단원 한 장 */
     @media print {
       @page { size: A4; margin: 0; }
       html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -59,10 +59,12 @@
       #panel-study { display: block !important; }
       #panel-study [data-study-unit] { display: block !important; }
       .animate-fade-in { animation: none !important; }
-      [data-study-unit="u2"], [data-study-unit="u4"], [data-study-unit="u6"] { break-before: page; margin-top: 0 !important; }
+      [data-study-unit="u2"], [data-study-unit="u4"], [data-study-unit="u5"] { break-before: page; margin-top: 0 !important; }
       /* 한 장에 들어가게 축소 */
       [data-study-unit="u1"] { zoom: .82; }
       [data-study-unit="u2"], [data-study-unit="u3"] { zoom: .84; }
+      [data-study-unit="u4"] { zoom: 1; }
+      [data-study-unit="u5"], [data-study-unit="u6"] { zoom: .74; }
       #panel-study tr { break-inside: avoid; }
     }
   </style>
