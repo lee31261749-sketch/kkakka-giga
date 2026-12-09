@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>기가 선생님 찍어줌 요약노트 · 용곡중 1학년 기말</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* 3D Flashcard Flip Styles */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Custom Scrollbar for horizontal filter bars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 고정 헤더 (깔끔한 라이트 에듀테크 테마) -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+    <div class="max-w-5xl mx-auto px-4 pt-3 pb-3">
+      <!-- 상단 작은 링크 줄 -->
+      <div class="mb-1.5 flex items-center justify-between gap-2">
+        <a href="./" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition">
+          ← 예상문제 프로그램
+        </a>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full mb-1">
+            <span>⭐ 선생님 찍어줌</span>
+            <span class="text-indigo-300">|</span>
+            <span>핵심 요약 · 암기카드 20장</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+            기가 선생님 찍어줌 요약노트 · 용곡중 1학년 기말
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            선생님이 시험에 나온다고 알려주신 내용 · 기술·가정 12월 16일(수) 2교시
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-xs shrink-0">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-center">
+            <div class="text-slate-500 text-[11px]">암기 카드</div>
+            <div id="header-card-stat" class="font-extrabold text-emerald-600 text-sm">0 / 20</div>
+          </div>
+          <button type="button" onclick="openResetModal()" title="암기 카드 기록 초기화"
+            class="p-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold text-xs transition">
+            초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- 전체 학습 진행률 바 (암기카드 기준) -->
+      <div class="mt-2.5 flex items-center gap-2.5">
+        <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="header-total-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <span id="header-total-pct" class="text-[11px] font-bold text-slate-500 shrink-0">전체 0%</span>
+      </div>
+
+      <!-- 상단 탭 내비게이션 -->
+      <nav class="flex gap-1.5 mt-3 bg-slate-100 p-1 rounded-2xl" aria-label="학습 메뉴">
+        <button type="button" id="tab-btn-study" onclick="switchTab('study')"
+          class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-sm flex items-center justify-center text-center">
+          📘 핵심 요약노트
+        </button>
+        <a href="./"
+          class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 hover:bg-white/70 flex items-center justify-center text-center">
+          📝 실전 예상문제 (무한 세트) →
+        </a>
+        <button type="button" id="tab-btn-cards" onclick="switchTab('cards')"
+          class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 hover:bg-white/70 flex items-center justify-center text-center">
+          🃏 1분 암기카드
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 영역 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- ========================================================= -->
+    <!-- 탭 1: 핵심 요약노트 -->
+    <!-- ========================================================= -->
+    <section id="panel-study" class="animate-fade-in space-y-6">
+      <!-- 단원 필터 버튼 -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="study-filter-bar">
+        <button onclick="filterStudy('all')" data-unit="all" class="study-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm">전체</button>
+        <button onclick="filterStudy('u1')" data-unit="u1" class="study-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">1. 영양과 식생활</button>
+        <button onclick="filterStudy('u2')" data-unit="u2" class="study-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">2. 의생활</button>
+        <button onclick="filterStudy('u3')" data-unit="u3" class="study-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">3. 주생활</button>
+        <button onclick="filterStudy('u4')" data-unit="u4" class="study-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">4. 재료</button>
+        <button onclick="filterStudy('u5')" data-unit="u5" class="study-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">5. 공구와 안전</button>
+        <button onclick="filterStudy('u6')" data-unit="u6" class="study-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">6. 설계와 제도</button>
+      </div>
+
+      <!-- 단원 1: 영양과 식생활 -->
+      <article data-study-unit="u1" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-extrabold text-base sm:text-lg">1. 영양과 식생활</h2>
+            <span class="inline-flex items-center text-[11px] font-extrabold bg-yellow-300 text-slate-900 border border-yellow-100 px-2.5 py-0.5 rounded-full shadow-xs shrink-0">⭐ 선생님 찍어줌</span>
+            <span class="inline-flex items-center text-[11px] font-bold bg-white/20 text-white border border-white/25 px-2.5 py-0.5 rounded-full shrink-0">프린트 1~3번째 장</span>
+          </div>
+          <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-semibold shrink-0">가정 파트</span>
+        </div>
+        <div class="p-5 space-y-6">
+          <!-- 6대 영양소 표 -->
+          <div>
+            <h3 class="font-bold text-slate-800 mb-2.5 flex items-center gap-2">
+              <span class="w-2 h-5 bg-emerald-500 rounded-full"></span>6대 영양소의 주요 기능
+            </h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700">
+                    <th class="p-2.5 text-left border border-slate-200 rounded-tl-lg">영양소</th>
+                    <th class="p-2.5 text-left border border-slate-200">주요 기능</th>
+                    <th class="p-2.5 text-left border border-slate-200">핵심 포인트</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr>
+                    <td class="p-2.5 font-bold text-amber-700 border border-slate-200">탄수화물</td>
+                    <td class="p-2.5 border border-slate-200">주된 에너지 공급 (1g당 4kcal)</td>
+                    <td class="p-2.5 border border-slate-200">포도당으로 분해·흡수, 남으면 지방으로 저장</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-rose-700 border border-slate-200">단백질</td>
+                    <td class="p-2.5 border border-slate-200">신체 조직(근육·피부·혈액) 구성, 에너지 공급 (1g당 4kcal)</td>
+                    <td class="p-2.5 border border-slate-200">호르몬·효소 성분으로 생리 기능 조절</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-orange-700 border border-slate-200">지방</td>
+                    <td class="p-2.5 border border-slate-200">효율적 에너지 공급 (1g당 9kcal), 내장 보호·체온 유지</td>
+                    <td class="p-2.5 border border-slate-200">지용성 비타민(A, D, E, K)의 흡수·운반 도움</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-indigo-700 border border-slate-200">무기질</td>
+                    <td class="p-2.5 border border-slate-200">신체 조직 구성 및 생리 기능 조절</td>
+                    <td class="p-2.5 border border-slate-200"><b>칼슘</b>(뼈·이 / 골다공증), <b>철</b>(헤모글로빈·산소 운반 / 빈혈), <b>나트륨</b>(수분 평형)</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-emerald-700 border border-slate-200">비타민</td>
+                    <td class="p-2.5 border border-slate-200">소량으로 생리 기능 조절 (부족 시 결핍증)</td>
+                    <td class="p-2.5 border border-slate-200">지용성(A, D, E, K) / 수용성(B군, C)</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-bold text-sky-700 border border-slate-200">물</td>
+                    <td class="p-2.5 border border-slate-200">혈액 주성분(영양소 운반), <b>소변·땀으로 노폐물 배출</b>, 체온 조절</td>
+                    <td class="p-2.5 border border-slate-200">몸의 65~70% 차지, 20% 이상 잃으면 생명 위험</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 인터랙티브 열량 계산 연습기 -->
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-extrabold text-emerald-900 text-sm sm:text-base">🧮 인터랙티브 열량 계산 연습기</h3>
+              <span class="text-xs font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-full">탄 4 · 단 4 · 지 9</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+              <div class="bg-white p-3 rounded-xl border border-emerald-100">
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span class="text-amber-700">탄수화물 (×4)</span>
+                  <span id="calc-carb-val" class="text-slate-900">10 g</span>
+                </div>
+                <input id="calc-carb" type="range" min="0" max="50" value="10" oninput="updateCalorieCalc()" class="w-full accent-amber-500" />
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-emerald-100">
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span class="text-rose-700">단백질 (×4)</span>
+                  <span id="calc-prot-val" class="text-slate-900">6 g</span>
+                </div>
+                <input id="calc-prot" type="range" min="0" max="50" value="6" oninput="updateCalorieCalc()" class="w-full accent-rose-500" />
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-emerald-100">
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span class="text-orange-700">지방 (×9)</span>
+                  <span id="calc-fat-val" class="text-slate-900">4 g</span>
+                </div>
+                <input id="calc-fat" type="range" min="0" max="50" value="4" oninput="updateCalorieCalc()" class="w-full accent-orange-500" />
+              </div>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-emerald-200 space-y-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div id="calc-formula" class="text-xs sm:text-sm font-mono text-slate-700">
+                  (10 × 4) + (6 × 4) + (4 × 9) = 40 + 24 + 36
+                </div>
+                <div class="text-lg sm:text-xl font-extrabold text-emerald-700" id="calc-total">총 100 kcal</div>
+              </div>
+              <!-- 열량 구성비 바 -->
+              <div class="space-y-1">
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+                  <div id="calc-bar-carb" class="bg-amber-400 h-full transition-all" style="width: 40%"></div>
+                  <div id="calc-bar-prot" class="bg-rose-400 h-full transition-all" style="width: 24%"></div>
+                  <div id="calc-bar-fat" class="bg-orange-500 h-full transition-all" style="width: 36%"></div>
+                </div>
+                <div id="calc-ratio-text" class="flex justify-between text-[11px] font-bold text-slate-600">
+                  <span class="text-amber-700">탄수화물 40%</span>
+                  <span class="text-rose-700">단백질 24%</span>
+                  <span class="text-orange-700">지방 36%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 비타민과 결핍증 표 -->
+          <div>
+            <h3 class="font-bold text-slate-800 mb-2.5 flex items-center gap-2">
+              <span class="w-2 h-5 bg-emerald-500 rounded-full"></span>비타민과 결핍증 (시험 필수 암기!)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="text-[11px] font-bold text-amber-600">지용성</div>
+                <div class="font-extrabold text-slate-900 mt-0.5">비타민 A</div>
+                <div class="text-slate-600 text-xs mt-1">시력·피부 건강</div>
+                <div class="mt-2 inline-block bg-amber-200/80 text-amber-900 font-bold px-2 py-0.5 rounded-md text-xs">결핍: 야맹증</div>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="text-[11px] font-bold text-amber-600">지용성</div>
+                <div class="font-extrabold text-slate-900 mt-0.5">비타민 D</div>
+                <div class="text-slate-600 text-xs mt-1">칼슘 흡수·뼈 형성</div>
+                <div class="mt-2 inline-block bg-amber-200/80 text-amber-900 font-bold px-2 py-0.5 rounded-md text-xs">결핍: 구루병, 골다공증</div>
+              </div>
+              <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
+                <div class="text-[11px] font-bold text-sky-600">수용성</div>
+                <div class="font-extrabold text-slate-900 mt-0.5">비타민 B₁</div>
+                <div class="text-slate-600 text-xs mt-1">에너지 대사</div>
+                <div class="mt-2 inline-block bg-sky-200/80 text-sky-900 font-bold px-2 py-0.5 rounded-md text-xs">결핍: 각기병</div>
+              </div>
+              <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
+                <div class="text-[11px] font-bold text-sky-600">수용성</div>
+                <div class="font-extrabold text-slate-900 mt-0.5">비타민 B₂</div>
+                <div class="text-slate-600 text-xs mt-1">에너지 대사</div>
+                <div class="mt-2 inline-block bg-sky-200/80 text-sky-900 font-bold px-2 py-0.5 rounded-md text-xs">결핍: 입술염·구내염</div>
+              </div>
+              <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
+                <div class="text-[11px] font-bold text-sky-600">수용성</div>
+                <div class="font-extrabold text-slate-900 mt-0.5">비타민 C</div>
+                <div class="text-slate-600 text-xs mt-1">상처 회복·철 흡수</div>
+                <div class="mt-2 inline-block bg-sky-200/80 text-sky-900 font-bold px-2 py-0.5 rounded-md text-xs">결핍: 괴혈병</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 건강한 식생활 -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs sm:text-sm">
+            <span class="font-bold text-slate-900">🥗 건강한 식생활 실천 수칙:</span>
+            <span class="text-slate-700 ml-1">아침 식사 꼭 챙기기 · 물 충분히 마시기 · 채소와 과일 골고루 먹기 · 규칙적으로 적정량 식사하기 · 가공식품/과자/단 음료 줄이기</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 단원 2: 의생활 -->
+      <article data-study-unit="u2" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-pink-600 to-rose-500 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-extrabold text-base sm:text-lg">2. 청소년의 옷차림과 의생활</h2>
+            <span class="inline-flex items-center text-[11px] font-extrabold bg-yellow-300 text-slate-900 border border-yellow-100 px-2.5 py-0.5 rounded-full shadow-xs shrink-0">⭐ 선생님 찍어줌</span>
+            <span class="inline-flex items-center text-[11px] font-bold bg-white/20 text-white border border-white/25 px-2.5 py-0.5 rounded-full shrink-0">프린트 4~6번째 장</span>
+          </div>
+          <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-semibold shrink-0">가정 파트</span>
+        </div>
+        <div class="p-5 space-y-5 text-xs sm:text-sm">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-rose-50/60 border border-rose-200">
+              <h3 class="font-bold text-rose-900 mb-2">🧥 의복의 기능</h3>
+              <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+                <li><b>신체 보호 기능:</b> 추위·더위·비·위험으로부터 몸을 안전하고 쾌적하게 보호 (외투, 우비, 안전복)</li>
+                <li><b>예의 표현:</b> 때·장소·상황(T.P.O.)에 맞는 옷차림</li>
+                <li><b>소속 집단 표시:</b> 교복, 스포츠 팀 유니폼</li>
+                <li><b>직업·신분 표시:</b> 의사 가운, 경찰복, 소방복</li>
+                <li><b>자기 표현:</b> 개인의 취향과 개성 표현</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h3 class="font-bold text-slate-900 mb-2">👔 T.P.O. & 얼굴형별 목둘레선</h3>
+              <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+                <li><b>장례식:</b> 어두운 색의 단정하고 검소한 옷</li>
+                <li><b>결혼식:</b> 단정하고 예의를 갖춘 옷 (신부와 겹치는 흰색 피하기)</li>
+                <li><b>달걀형 얼굴:</b> <span class="bg-yellow-200/80 px-1 font-bold text-slate-900 rounded">모든 목둘레선이 잘 어울림</span></li>
+                <li><b>둥근형:</b> V넥 등 각진 선 / <b>긴형:</b> 보트넥·터틀넥(가로선) / <b>사각형:</b> U넥·라운드넥(곡선)</li>
+              </ul>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="font-bold text-slate-800 mb-2.5 flex items-center gap-2">
+              <span class="w-2 h-5 bg-rose-500 rounded-full"></span>의복 디자인 요소 4가지
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+                <div class="font-extrabold text-rose-600 mb-1">① 선 (Line)</div>
+                <p class="text-slate-700 text-xs leading-relaxed">
+                  · <b>직선:</b> 단정, 강인함<br/>
+                  · <b>곡선:</b> 부드럽고 우아함<br/>
+                  · <b>사선:</b> 경쾌하고 활동적
+                </p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+                <div class="font-extrabold text-rose-600 mb-1">② 색 (Color)</div>
+                <p class="text-slate-700 text-xs leading-relaxed">
+                  · <b>난색·밝은색:</b> 확대되어 보임<br/>
+                  · <b>한색·어두운색:</b> 축소되어 보임<br/>
+                  · <b>유사색:</b> 부드럽고 통일감<br/>
+                  · <b>반대색(보색):</b> 강렬·화려함
+                </p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+                <div class="font-extrabold text-rose-600 mb-1">③ 재질 (Texture)</div>
+                <p class="text-slate-700 text-xs leading-relaxed">
+                  · <b>두껍고 거칠거나 광택 있음:</b> 체형이 확대되어 보임<br/>
+                  · <b>얇고 부드럽고 광택 없음:</b> 체형이 축소되어 보임
+                </p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+                <div class="font-extrabold text-rose-600 mb-1">④ 무늬 (Pattern)</div>
+                <p class="text-slate-700 text-xs leading-relaxed">
+                  · <b>자연적 무늬:</b> 친근·부드러움<br/>
+                  · <b>기하학적 무늬:</b> 명쾌·현대적<br/>
+                  · <b>추상적 무늬:</b> 개성적·예술적
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 단원 3: 주생활 -->
+      <article data-study-unit="u3" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-extrabold text-base sm:text-lg">3. 주거와 주거 문화</h2>
+            <span class="inline-flex items-center text-[11px] font-extrabold bg-yellow-300 text-slate-900 border border-yellow-100 px-2.5 py-0.5 rounded-full shadow-xs shrink-0">⭐ 선생님 찍어줌</span>
+            <span class="inline-flex items-center text-[11px] font-bold bg-white/20 text-white border border-white/25 px-2.5 py-0.5 rounded-full shrink-0">프린트 7~8번째 장</span>
+          </div>
+          <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-semibold shrink-0">가정 파트</span>
+        </div>
+        <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2">
+            <h3 class="font-bold text-amber-900">🏠 주거의 기능 & 주생활 양식</h3>
+            <p class="text-slate-700"><b>주거의 기능:</b> 가사노동 공간(식사 준비·세탁·청소 등 가정생활 유지), 휴식과 재충전, 외부 위험으로부터 가족 보호, 사생활 보호, 자녀 양육·노부모 보호</p>
+            <p class="text-slate-700"><b>주생활 양식(추구 가치):</b></p>
+            <ul class="list-disc list-inside text-slate-700 space-y-1">
+              <li><b>간소함 추구:</b> 가구를 최소화하고 단순·간결하게 구성</li>
+              <li><b>자연 친화 추구:</b> 자연 재료, 식물 가꾸기</li>
+              <li><b>취미 추구 / 전통 생활 양식 추구 / 첨단 정보 기술 추구(스마트홈)</b></li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <h3 class="font-bold text-slate-900">🏘️ 근린 환경 & 공동체 주거</h3>
+            <ul class="list-disc list-inside text-slate-700 space-y-1.5">
+              <li><b>물리적 환경:</b> 공원, 도서관, 학교, 도로, 병원 등 <span class="font-bold text-indigo-700">눈에 보이는 시설·자연환경</span></li>
+              <li><b>사회적 환경:</b> 이웃, 마을 친목 모임, 지역 공동체 등 <span class="font-bold text-emerald-700">사람과 인간관계</span></li>
+              <li><b>셰어 하우스:</b> 한집에서 각자 개인 방을 쓰고 <b>거실·부엌·식당 등을 공동 이용</b></li>
+              <li><b>코하우징:</b> 독립된 주택을 따로 갖고, 공동 시설(식당·세탁실 등)을 함께 이용</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 단원 4: 재료 -->
+      <article data-study-unit="u4" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-extrabold text-base sm:text-lg">4. 제조 기술의 재료 (목재·금속·플라스틱·신소재)</h2>
+            <span class="inline-flex items-center text-[11px] font-extrabold bg-yellow-300 text-slate-900 border border-yellow-100 px-2.5 py-0.5 rounded-full shadow-xs shrink-0">⭐ 선생님 찍어줌</span>
+            <span class="inline-flex items-center text-[11px] font-bold bg-white/20 text-white border border-white/25 px-2.5 py-0.5 rounded-full shrink-0">프린트 9~11번째 장</span>
+          </div>
+          <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-semibold shrink-0">기술 파트</span>
+        </div>
+        <div class="p-5 space-y-5 text-xs sm:text-sm">
+          <!-- 목재 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-indigo-50/50 border border-indigo-200 space-y-1.5">
+              <h3 class="font-bold text-indigo-900 mb-1">🪵 목재의 특징 & 원목 분류</h3>
+              <p class="text-slate-700"><b class="text-emerald-700">장점:</b> 가볍고 튼튼함, 가공 쉬움, 아름다운 무늬, <b>열·전기 부도체(단열성)</b></p>
+              <p class="text-slate-700"><b class="text-rose-700">단점:</b> 불에 잘 탐, 썩기 쉬움, <b>습기에 변형되기 쉬움</b></p>
+              <p class="text-slate-700 pt-1 border-t border-indigo-200/70">
+                · <b>연한 목재(침엽수):</b> 소나무·전나무 등 / 가볍고 색이 밝으며 가공이 쉬움<br/>
+                · <b>단단한 목재(활엽수):</b> 느티나무·물푸레나무·호두나무 등 / 무겁고 색이 진하며 무늬가 아름다움
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h3 class="font-bold text-slate-900 mb-2">🪚 목재 가공재 4종</h3>
+              <ul class="space-y-1 text-slate-700">
+                <li>· <b>합판:</b> 얇은 단판을 나뭇결이 <b>직각</b>이 되도록 <b>홀수 겹</b> 압착</li>
+                <li>· <b>집성재:</b> 잘게 자른 목재를 나뭇결에 <b>평행</b>하게 접착</li>
+                <li>· <b>파티클 보드:</b> 잘게 부순 나뭇조각 + 접착제 열·압력 성형</li>
+                <li>· <b>MDF(중밀도 섬유판):</b> 목재 섬유 + 접착제 고온·고압 압착</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- 금속 -->
+          <div class="space-y-3">
+            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2 h-5 bg-indigo-600 rounded-full"></span>금속의 성질 · 종류 · 대표 합금
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl border border-slate-200">
+                <div class="font-bold text-indigo-700 mb-1">금속의 4대 성질</div>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  · <b>전성:</b> 눌러서 얇은 판으로 펴짐<br/>
+                  · <b>연성:</b> 가늘고 긴 선으로 늘어남<br/>
+                  · <b>주조성:</b> 녹여서 틀에 부어 성형<br/>
+                  · <b>전도성:</b> 열·전기가 잘 통함
+                </p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200">
+                <div class="font-bold text-indigo-700 mb-1">철 금속 vs 비철 금속</div>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  · <b>순철:</b> 전기 잘 통함, 강도 약함<br/>
+                  · <b>탄소강:</b> 단단하고 가공성 좋음<br/>
+                  · <b>주철:</b> 탄소 많음, 주조성 우수, 충격에 깨짐<br/>
+                  · <b>구리:</b> 전도성 우수, 공기 중 변색·부식 가능<br/>
+                  · <span class="bg-yellow-200/90 font-bold text-slate-900 px-1 rounded">알루미늄: 가볍지만 강도가 약함!</span>
+                </p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200">
+                <div class="font-bold text-indigo-700 mb-1">대표 합금 조합</div>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  · <b>청동:</b> 구리 + 주석<br/>
+                  · <b>황동:</b> 구리 + 아연<br/>
+                  · <b>두랄루민:</b> 알루미늄 + 구리 + 마그네슘 (가볍고 강함)<br/>
+                  · <b>스테인리스 스틸:</b> 철 + 크롬 + 니켈 (녹슬지 않음)
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 플라스틱 & 신소재 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <h3 class="font-bold text-slate-900 mb-2">🧪 플라스틱 분류</h3>
+              <ul class="space-y-1.5 text-slate-700">
+                <li>· <b>열가소성 플라스틱</b> (열을 가하면 부드러워져 재성형 가능):<br/>
+                  <span class="text-xs text-indigo-700 font-semibold">폴리프로필렌(PP), 폴리스티렌(PS), 폴리염화 비닐(PVC), PET</span>
+                </li>
+                <li>· <b>열경화성 플라스틱</b> (한 번 굳으면 열을 가해도 녹지 않음):<br/>
+                  <span class="text-xs text-rose-700 font-semibold">페놀 수지, 멜라민 수지(급식 식기), 실리콘 수지, 폴리에스테르 수지</span>
+                </li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-indigo-50/50 border border-indigo-200">
+              <h3 class="font-bold text-indigo-900 mb-2">✨ 대표 신소재</h3>
+              <ul class="space-y-1.5 text-slate-700">
+                <li>· <b>초전도체:</b> 극저온에서 <b>전기 저항 0</b>, 자기 부상 현상(자기 부상 열차, MRI)</li>
+                <li>· <b>그래핀:</b> 탄소 육각형 벌집 한 층, 강하고 유연하며 전도성 우수</li>
+                <li>· <b>탄소 나노 튜브:</b> 탄소가 원통 모양으로 연결, 강도와 전도성 우수</li>
+                <li>· <b>파인 세라믹스:</b> 내열성·내마모성 우수 (인공 뼈, 우주왕복선 타일)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 단원 5: 공구와 안전 -->
+      <article data-study-unit="u5" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-slate-700 to-slate-800 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-extrabold text-base sm:text-lg">5. 공구 사용법과 실습 안전 수칙</h2>
+            <span class="inline-flex items-center text-[11px] font-extrabold bg-yellow-300 text-slate-900 border border-yellow-100 px-2.5 py-0.5 rounded-full shadow-xs shrink-0">⭐ 선생님 찍어줌</span>
+            <span class="inline-flex items-center text-[11px] font-bold bg-white/20 text-white border border-white/25 px-2.5 py-0.5 rounded-full shrink-0">프린트 12~13번째 장</span>
+          </div>
+          <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-semibold shrink-0">기술 파트</span>
+        </div>
+        <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-xl bg-rose-50/60 border border-rose-200">
+            <h3 class="font-bold text-rose-900 mb-2">⚠️ 실습 안전 수칙 핵심</h3>
+            <ul class="list-disc list-inside space-y-1.5 text-slate-700">
+              <li><b>실습 전 공구와 기계 상태 점검</b> (손잡이 헐거움 확인)</li>
+              <li>보안경·마스크 등 안전 보호 장비 착용, <b>환기 장치 가동</b></li>
+              <li>공구 바닥에 방치 금지, 작업 공간 정리 정돈</li>
+              <li><b>회전 공구(드릴 등) 작업 시 면장갑 착용 금지</b> (감김 사고 위험)</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h3 class="font-bold text-slate-900 mb-2">🛠️ 주요 공구와 용도</h3>
+            <ul class="space-y-1 text-slate-700">
+              <li>· <b>톱 / 스카시 톱:</b> 목재 자르기 (직선 / 곡선)</li>
+              <li>· <b>열선 커터기:</b> 발포 플라스틱(우드록·스티로폼) 자르기</li>
+              <li>· <b>함석가위:</b> 얇은 금속 판재 자르기</li>
+              <li>· <b>대패 / 사포 / 줄:</b> 목재·금속 표면 깎고 다듬기</li>
+              <li>· <b>전동 드릴 / 드릴링 머신:</b> 재료에 구멍 뚫기</li>
+              <li>· <b>드라이버 / 글루건 / 리베터:</b> 나사못 조이기 / 접착 / 금속 판재 결합</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 단원 6: 설계와 제도 -->
+      <article data-study-unit="u6" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-extrabold text-base sm:text-lg">6. 설계와 제도 (도면·선·척도·정투상법)</h2>
+            <span class="inline-flex items-center text-[11px] font-extrabold bg-yellow-300 text-slate-900 border border-yellow-100 px-2.5 py-0.5 rounded-full shadow-xs shrink-0">⭐ 선생님 찍어줌</span>
+            <span class="inline-flex items-center text-[11px] font-bold bg-white/20 text-white border border-white/25 px-2.5 py-0.5 rounded-full shrink-0">프린트 14~18번째 장</span>
+          </div>
+          <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-semibold shrink-0">기술 파트</span>
+        </div>
+        <div class="p-5 space-y-6 text-xs sm:text-sm">
+          <!-- 도면의 종류 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-violet-50/60 border border-violet-200">
+              <div class="font-extrabold text-violet-900 mb-1">📄 제작도 (제품을 만들 때 사용)</div>
+              <p class="text-xs text-slate-700 leading-relaxed">
+                · <b>조립도:</b> 제품 전체의 조립 상태를 나타낸 도면<br/>
+                · <b>부품도:</b> 제품을 구성하는 각 부품의 모양·크기를 자세히 나타낸 도면
+              </p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-extrabold text-slate-900 mb-1">📘 설명도 (사용자에게 설명할 때 사용)</div>
+              <p class="text-xs text-slate-700 leading-relaxed">
+                제작자가 사용자에게 제품의 원리, 기능, 구조, 조립·사용 방법 등을 알기 쉽게 설명하기 위해 만든 도면 (예: 가구 조립 설명서)
+              </p>
+            </div>
+          </div>
+
+          <!-- 선의 종류 표 (SVG 포함) -->
+          <div>
+            <h3 class="font-bold text-slate-800 mb-2.5 flex items-center gap-2">
+              <span class="w-2 h-5 bg-violet-600 rounded-full"></span>도면 선의 종류 & 치수 보조 기호
+            </h3>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700">
+                    <th class="p-2.5 border border-slate-200 text-left">선의 이름</th>
+                    <th class="p-2.5 border border-slate-200 text-center">모양</th>
+                    <th class="p-2.5 border border-slate-200 text-left">설명 및 용도</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="p-2.5 border border-slate-200 font-bold">외형선</td>
+                    <td class="p-2.5 border border-slate-200 text-center">
+                      <svg width="110" height="14" class="inline-block"><line x1="5" y1="7" x2="105" y2="7" stroke="#0f172a" stroke-width="3.2"/></svg>
+                    </td>
+                    <td class="p-2.5 border border-slate-200"><b>굵은 실선</b> — 물체의 눈에 보이는 모서리</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 border border-slate-200 font-bold">숨은선</td>
+                    <td class="p-2.5 border border-slate-200 text-center">
+                      <svg width="110" height="14" class="inline-block"><line x1="5" y1="7" x2="105" y2="7" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="6,4"/></svg>
+                    </td>
+                    <td class="p-2.5 border border-slate-200"><b>파선(점선)</b> — 가려져서 보이지 않는 모서리</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 border border-slate-200 font-bold">중심선</td>
+                    <td class="p-2.5 border border-slate-200 text-center">
+                      <svg width="110" height="14" class="inline-block"><line x1="5" y1="7" x2="105" y2="7" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="14,3,2,3"/></svg>
+                    </td>
+                    <td class="p-2.5 border border-slate-200"><b>가는 1점 쇄선</b> — 도형의 대칭축·원의 중심</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 border border-slate-200 font-bold">가상선</td>
+                    <td class="p-2.5 border border-slate-200 text-center">
+                      <svg width="110" height="14" class="inline-block"><line x1="5" y1="7" x2="105" y2="7" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="14,3,2,3,2,3"/></svg>
+                    </td>
+                    <td class="p-2.5 border border-slate-200"><b>가는 2점 쇄선</b> — 부품의 이동·회전 궤적 표시</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 border border-slate-200 font-bold">치수선 / 치수 보조선</td>
+                    <td class="p-2.5 border border-slate-200 text-center">
+                      <svg width="110" height="14" class="inline-block"><line x1="5" y1="7" x2="105" y2="7" stroke="#0f172a" stroke-width="1.2"/></svg>
+                    </td>
+                    <td class="p-2.5 border border-slate-200"><b>가는 실선</b> — 치수 숫자를 기입하기 위한 선 (지름 <b>Ø</b>, 반지름 <b>R</b>)</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 border border-slate-200 font-bold">해칭선</td>
+                    <td class="p-2.5 border border-slate-200 text-center">
+                      <svg width="110" height="16" class="inline-block">
+                        <rect x="20" y="2" width="70" height="12" fill="none" stroke="#0f172a" stroke-width="1.2"/>
+                        <line x1="25" y1="14" x2="35" y2="2" stroke="#0f172a" stroke-width="1"/>
+                        <line x1="37" y1="14" x2="47" y2="2" stroke="#0f172a" stroke-width="1"/>
+                        <line x1="49" y1="14" x2="59" y2="2" stroke="#0f172a" stroke-width="1"/>
+                        <line x1="61" y1="14" x2="71" y2="2" stroke="#0f172a" stroke-width="1"/>
+                        <line x1="73" y1="14" x2="83" y2="2" stroke="#0f172a" stroke-width="1"/>
+                      </svg>
+                    </td>
+                    <td class="p-2.5 border border-slate-200"><b>가는 실선(45° 빗금)</b> — 물체를 자른 절단면 표시</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 인터랙티브 척도·치수 시뮬레이터 -->
+          <div class="bg-violet-50/70 border border-violet-200 rounded-2xl p-4 sm:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-3">
+              <h3 class="font-extrabold text-violet-900 text-sm sm:text-base">📐 인터랙티브 척도 · 치수 시뮬레이터</h3>
+              <span class="text-xs font-bold bg-violet-600 text-white px-2.5 py-1 rounded-full w-fit">치수 숫자 = 항상 실제 크기(mm)</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <div class="bg-white p-3 rounded-xl border border-violet-100">
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span class="text-slate-700">실제 물체 길이</span>
+                  <span id="scale-real-val" class="text-violet-700">60 mm</span>
+                </div>
+                <input id="scale-real" type="range" min="10" max="120" step="2" value="60" oninput="updateScaleSim()" class="w-full accent-violet-600" />
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-violet-100">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">척도 선택 (도면 크기 : 실제 크기)</label>
+                <div class="flex flex-wrap gap-1.5" id="scale-btn-group">
+                  <button onclick="setScale(0.2, '1:5 (축척)')" data-scale="0.2" class="scale-opt-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700">1:5</button>
+                  <button onclick="setScale(0.5, '1:2 (축척)')" data-scale="0.5" class="scale-opt-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-violet-600 bg-violet-600 text-white">1:2</button>
+                  <button onclick="setScale(1, '1:1 (현척)')" data-scale="1" class="scale-opt-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700">1:1</button>
+                  <button onclick="setScale(2, '2:1 (배척)')" data-scale="2" class="scale-opt-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700">2:1</button>
+                  <button onclick="setScale(5, '5:1 (배척)')" data-scale="5" class="scale-opt-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700">5:1</button>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-white rounded-xl p-3.5 border border-violet-200 text-center">
+                <div class="text-xs text-slate-500 font-semibold">도면에서 자로 잰 선의 길이</div>
+                <div id="scale-drawn-val" class="text-2xl font-extrabold text-indigo-700 mt-1">30 mm</div>
+                <div id="scale-drawn-desc" class="text-[11px] text-slate-500 mt-0.5">60mm × (1/2)</div>
+              </div>
+              <div class="bg-white rounded-xl p-3.5 border-2 border-emerald-400 text-center">
+                <div class="text-xs text-emerald-700 font-bold">치수선에 적는 치수 숫자 (단위 생략)</div>
+                <div id="scale-dim-val" class="text-2xl font-extrabold text-emerald-600 mt-1">60</div>
+                <div class="text-[11px] text-emerald-700 mt-0.5">척도가 변해도 항상 실제 크기 기입!</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 정투상법 요약 -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <h3 class="font-bold text-slate-900 mb-1.5">📦 정투상법 (제3각법) 핵심</h3>
+            <p class="text-slate-700 leading-relaxed">
+              · <b>정면도:</b> 앞에서 본 모양 (기준) · <b>평면도:</b> 위에서 본 모양 (정면도 위쪽 배치) · <b>우측면도:</b> 오른쪽에서 본 모양 (정면도 오른쪽 배치)<br/>
+              · <span class="bg-yellow-200/80 font-bold text-slate-900 px-1 rounded">핵심 함정:</span> 우측면에서 볼 때 앞의 높은 벽에 가려져 보이지 않는 뒤쪽 턱이나 모서리는 반드시 <b>숨은선(점선)</b>으로 그립니다!
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 탭 3: 1분 암기카드 (플래시카드) -->
+    <!-- ========================================================= -->
+    <section id="panel-cards" class="hidden animate-fade-in space-y-5">
+      <!-- 상단 컨트롤 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="card-filter-all" onclick="setCardFilter('all')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">전체 (20)</button>
+          <button id="card-filter-review" onclick="setCardFilter('review')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">다시 볼 카드 (<span id="review-card-count">20</span>)</button>
+          <button onclick="shuffleCards()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">🔀 섞기</button>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-bold text-slate-600">
+          <span>암기 완료: <span id="card-mastered-count" class="text-emerald-600">0</span> / 20</span>
+        </div>
+      </div>
+
+      <!-- 3D 플립 카드 영역 -->
+      <div class="max-w-xl mx-auto">
+        <div id="flashcard-empty" class="hidden bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-3">
+          <div class="text-4xl">🎉</div>
+          <h3 class="text-lg font-extrabold text-slate-900">모든 카드를 암기했습니다!</h3>
+          <p class="text-sm text-slate-600">전체 카드 보기에서 다시 복습하거나 실전 예상문제를 풀어보세요.</p>
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <button onclick="setCardFilter('all')" class="bg-indigo-600 text-white text-sm font-bold px-5 py-2.5 rounded-xl hover:bg-indigo-700 transition">전체 카드 보기</button>
+            <a href="./" class="bg-slate-100 text-slate-800 text-sm font-bold px-5 py-2.5 rounded-xl hover:bg-slate-200 transition">📝 실전 예상문제 →</a>
+          </div>
+        </div>
+
+        <div id="flashcard-stage" class="space-y-4">
+          <div class="flex justify-between items-center text-xs font-bold text-slate-500 px-1 gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="card-category-badge" class="bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-full">단원</span>
+              <span id="card-print-badge" class="bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full">프린트 1~3번째 장</span>
+            </div>
+            <span id="card-index-label" class="shrink-0">1 / 20</span>
+          </div>
+
+          <div onclick="flipCard()" class="perspective-1000 cursor-pointer select-none h-72 sm:h-80 w-full">
+            <div id="flashcard-inner" class="relative w-full h-full transform-style-3d">
+              <!-- 앞면 -->
+              <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border-2 border-indigo-100 shadow-md p-6 sm:p-8 flex flex-col justify-between">
+                <div class="text-xs font-bold text-indigo-500 uppercase tracking-wider">QUESTION · 탭해서 정답 확인</div>
+                <div id="card-front-text" class="text-lg sm:text-xl font-extrabold text-slate-900 text-center leading-snug">
+                  질문
+                </div>
+                <div class="text-center text-xs text-slate-400">👆 카드를 클릭하면 뒤집힙니다</div>
+              </div>
+              <!-- 뒷면 -->
+              <div class="absolute inset-0 backface-hidden rotate-y-180 bg-slate-900 text-white rounded-3xl border-2 border-indigo-500 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+                <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider">ANSWER · 핵심 정답</div>
+                <div class="text-center space-y-3">
+                  <div id="card-back-text" class="text-base sm:text-lg font-bold text-white leading-relaxed">
+                    정답
+                  </div>
+                  <div id="card-tip-text" class="text-xs sm:text-sm text-amber-300 bg-slate-800/90 px-3.5 py-2 rounded-xl inline-block">
+                    팁
+                  </div>
+                </div>
+                <div class="text-center text-xs text-slate-400">아래 버튼으로 암기 여부를 표시하세요</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 카드 조작 버튼 -->
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="markCard(false)" class="py-3.5 rounded-2xl font-bold text-sm bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition">
+              다시 볼래요 🔁
+            </button>
+            <button onclick="markCard(true)" class="py-3.5 rounded-2xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+              외웠어요 ✅
+            </button>
+          </div>
+
+          <div class="flex justify-between items-center pt-1">
+            <button onclick="prevCard()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">← 이전 카드</button>
+            <button onclick="nextCard()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">다음 카드 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 커스텀 확인 모달 (alert/confirm 대체) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <h3 class="text-lg font-extrabold text-slate-900">암기 카드 기록을 초기화할까요?</h3>
+      <p class="text-sm text-slate-600">지금까지 표시한 1분 암기카드 완료 기록이 모두 초기화됩니다.</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">취소</button>
+        <button onclick="confirmReset()" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 푸터 -->
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-500 mt-8">
+    내용 출처: 기술·가정 선생님 2회고사 학습관 · 프린트 장 번호는 학습지 18장 순서
+  </footer>
+
+  <script>
+    /* =====================================================================
+       1. 데이터 정의: 20장 1분 암기 카드 & 단원별 프린트 장 매핑
+       ===================================================================== */
+    const UNIT_PRINT_SHEETS = {
+      '1': '프린트 1~3번째 장',
+      '2': '프린트 4~6번째 장',
+      '3': '프린트 7~8번째 장',
+      '4': '프린트 9~11번째 장',
+      '5': '프린트 12~13번째 장',
+      '6': '프린트 14~18번째 장'
+    };
+
+    const FLASHCARDS = [
+      { id: 1, unit: '1. 영양', front: '3대 열량 영양소의 1g당 열량은?', back: '탄수화물 4 kcal\n단백질 4 kcal\n지방 9 kcal', tip: '탄4 · 단4 · 지9 (역산 문제도 자주 출제!)' },
+      { id: 2, unit: '1. 영양', front: '지용성 비타민과 수용성 비타민의 종류 및 차이는?', back: '지용성(A, D, E, K): 기름에 녹아 체내 저장\n수용성(B군, C): 물에 녹아 소변으로 배출', tip: 'A(야맹증), D(구루병), B₁(각기병), B₂(입술염), C(괴혈병)' },
+      { id: 3, unit: '1. 영양', front: '빈혈을 예방하는 무기질과 그 흡수를 돕는 비타민은?', back: '무기질: 철 (헤모글로빈 구성)\n돕는 비타민: 비타민 C', tip: '철 + 비타민 C 짝꿍 암기!' },
+      { id: 4, unit: '1. 영양', front: '영양소 중 ‘물’의 3대 핵심 기능은?', back: '1) 영양소 운반 (혈액 주성분)\n2) 노폐물 배출 (소변·땀)\n3) 체온 조절', tip: '물은 열량(에너지)을 내지 않아요!' },
+      { id: 5, unit: '2. 의생활', front: '교복, 소방관 제복, 의사 가운의 공통 기능은?', back: '소속 집단이나 직업, 사회적 역할을 드러내는 기능', tip: '외투·우비는 신체 보호 기능!' },
+      { id: 6, unit: '2. 의생활', front: '키가 커 보이고 날씬해 보이는 착시 효과 조합은?', back: '세로선 + 어두운 한색 + 얇고 매끄러운 재질', tip: '가로선·밝은 난색·두꺼운 재질은 확대 효과!' },
+      { id: 7, unit: '2. 의생활', front: '둥근 얼굴형을 갸름해 보이게 하는 목둘레선은?', back: '직선으로 깊게 파인 V 네크라인', tip: '모든 목둘레선이 어울리는 얼굴형은 달걀형!' },
+      { id: 8, unit: '3. 주생활', front: '코하우징과 셰어 하우스의 차이는?', back: '코하우징: 독립된 주택 + 공동 시설 이용\n셰어 하우스: 한집에서 각자 방 + 거실·부엌 공유', tip: '독립 주택이면 코하우징, 한집이면 셰어 하우스!' },
+      { id: 9, unit: '3. 주생활', front: '근린 환경 중 ‘사회적 환경’의 예시는?', back: '이웃, 아파트 주민 자치 회의, 마을 봉사 동아리', tip: '공원·도서관·버스 정류장은 물리적 환경!' },
+      { id: 10, unit: '3. 주생활', front: '스마트홈처럼 IoT로 집을 제어하는 주생활 양식은?', back: '첨단 정보 기술 추구', tip: '가구를 최소화하는 양식은 간소함 추구!' },
+      { id: 11, unit: '4. 재료', front: '연한 목재(침엽수) vs 단단한 목재(활엽수) 특징은?', back: '연한 목재: 가볍고 밝으며 가공 쉬움 (소나무)\n단단한 목재: 무겁고 진하며 무늬 아름다움 (느티나무)', tip: '목재는 열·전기 부도체, 습기에 변형!' },
+      { id: 12, unit: '4. 재료', front: 'MDF(중밀도 섬유판)와 합판의 제작 차이는?', back: 'MDF: 목재 섬유 + 접착제 고온·고압 압착\n합판: 얇은 단판을 나뭇결 직각·홀수 겹 압착', tip: 'MDF는 재질이 균일해 복잡한 가공에 유리!' },
+      { id: 13, unit: '4. 재료', front: '금속의 주조성 · 전성 · 연성 차이는?', back: '주조성: 녹여서 틀에 부어 성형\n전성: 얇은 판으로 펴짐 / 연성: 긴 선으로 늘어남', tip: '동상·맨홀 뚜껑 = 주조성!' },
+      { id: 14, unit: '4. 재료', front: '대표 합금 4가지(두랄루민·황동·청동·스테인리스)는?', back: '두랄루민(Al+Cu+Mg) / 황동(Cu+Zn)\n청동(Cu+Sn) / 스테인리스(Fe+Cr+Ni)', tip: '알루미늄의 약한 강도를 보완한 합금 = 두랄루민!' },
+      { id: 15, unit: '4. 재료', front: '열가소성 vs 열경화성 플라스틱의 대표 예시는?', back: '열가소성: PP, PS, PVC, PET (재성형 가능)\n열경화성: 멜라민, 페놀, 실리콘, 폴리에스테르', tip: '급식 식기(멜라민)는 열에 강한 열경화성!' },
+      { id: 16, unit: '4. 재료', front: '그래핀 vs 초전도체의 핵심 특징은?', back: '그래핀: 탄소 육각형 벌집 한 층, 강하고 유연\n초전도체: 극저온에서 전기 저항 0, 자기 부상', tip: '휘어지는 디스플레이 = 그래핀!' },
+      { id: 17, unit: '5. 공구', front: '열선 커터기와 리베터의 용도는?', back: '열선 커터기: 우드록(발포 플라스틱) 열로 자르기\n리베터: 금속 판재 두 장을 영구 결합', tip: '드릴 작업 시 회전 날에 감길 수 있어 면장갑 금지!' },
+      { id: 18, unit: '6. 제도', front: '제작도(조립도·부품도)와 설명도의 차이는?', back: '제작도: 제품을 만들 때 필요 (조립도·부품도)\n설명도: 사용자에게 조립·사용법 설명', tip: '가구 조립 설명서 = 설명도!' },
+      { id: 19, unit: '6. 제도', front: '도면 선 4가지: 외형선·숨은선·중심선·가상선은?', back: '외형선(굵은 실선) / 숨은선(파선)\n중심선(가는 1점 쇄선) / 가상선(가는 2점 쇄선)', tip: '절단면 45° 빗금 = 해칭선!' },
+      { id: 20, unit: '6. 제도', front: '지름 8mm 부품을 5:1 배척으로 그릴 때 도면 길이와 치수 표기는?', back: '도면 위 길이: 40mm (8×5)\n치수 표기: Ø8 (항상 실제 크기!)', tip: '지름 기호는 Ø, 반지름 기호는 R!' }
+    ];
+
+    /* =====================================================================
+       2. 상태 관리 (localStorage 연동)
+       ===================================================================== */
+    const STORAGE_KEY = 'kkakka_giga_note_v1';
+
+    const state = {
+      activeTab: 'study',
+      masteredCards: {},
+      cardFilter: 'all',
+      cardOrder: FLASHCARDS.map(c => c.id),
+      cardIdx: 0,
+      isFlipped: false,
+      scaleFactor: 0.5,
+      scaleLabel: '1:2 (축척)'
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && typeof saved.masteredCards === 'object' && saved.masteredCards !== null) {
+          state.masteredCards = saved.masteredCards;
+        }
+      } catch (e) {
+        console.error('State load error:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          masteredCards: state.masteredCards
+        }));
+      } catch (e) {
+        console.error('State save error:', e);
+      }
+    }
+
+    /* =====================================================================
+       3. 탭 전환 및 헤더 통계 업데이트
+       ===================================================================== */
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['study', 'cards'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          btn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-sm flex items-center justify-center text-center';
+        } else {
+          btn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 hover:bg-white/70 flex items-center justify-center text-center';
+        }
+      });
+      if (tab === 'cards') renderFlashcard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHeaderStats() {
+      const masteredCount = Object.values(state.masteredCards).filter(Boolean).length;
+      document.getElementById('header-card-stat').textContent = `${masteredCount} / ${FLASHCARDS.length}`;
+      const totalPct = Math.round((masteredCount / FLASHCARDS.length) * 100);
+      document.getElementById('header-total-bar').style.width = `${totalPct}%`;
+      document.getElementById('header-total-pct').textContent = `전체 ${totalPct}%`;
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      state.masteredCards = {};
+      state.cardIdx = 0;
+      state.isFlipped = false;
+      saveState();
+      closeResetModal();
+      updateHeaderStats();
+      renderFlashcard();
+    }
+
+    /* =====================================================================
+       4. 탭 1: 핵심 요약노트 필터 & 인터랙티브 위젯
+       ===================================================================== */
+    function filterStudy(unit) {
+      document.querySelectorAll('.study-filter-btn').forEach(btn => {
+        const active = btn.dataset.unit === unit;
+        btn.className = active
+          ? 'study-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm'
+          : 'study-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
+      });
+      document.querySelectorAll('[data-study-unit]').forEach(el => {
+        el.classList.toggle('hidden', unit !== 'all' && el.dataset.studyUnit !== unit);
+      });
+    }
+
+    function updateCalorieCalc() {
+      const c = Number(document.getElementById('calc-carb').value);
+      const p = Number(document.getElementById('calc-prot').value);
+      const f = Number(document.getElementById('calc-fat').value);
+      document.getElementById('calc-carb-val').textContent = `${c} g`;
+      document.getElementById('calc-prot-val').textContent = `${p} g`;
+      document.getElementById('calc-fat-val').textContent = `${f} g`;
+      const cK = c * 4, pK = p * 4, fK = f * 9;
+      const total = cK + pK + fK;
+      document.getElementById('calc-formula').textContent = `(${c} × 4) + (${p} × 4) + (${f} × 9) = ${cK} + ${pK} + ${fK}`;
+      document.getElementById('calc-total').textContent = `총 ${total} kcal`;
+
+      const cPct = total > 0 ? Math.round((cK / total) * 100) : 0;
+      const pPct = total > 0 ? Math.round((pK / total) * 100) : 0;
+      const fPct = total > 0 ? Math.max(0, 100 - cPct - pPct) : 0;
+      document.getElementById('calc-bar-carb').style.width = `${cPct}%`;
+      document.getElementById('calc-bar-prot').style.width = `${pPct}%`;
+      document.getElementById('calc-bar-fat').style.width = `${fPct}%`;
+      document.getElementById('calc-ratio-text').innerHTML = `
+        <span class="text-amber-700">탄수화물 ${cPct}%</span>
+        <span class="text-rose-700">단백질 ${pPct}%</span>
+        <span class="text-orange-700">지방 ${fPct}%</span>
+      `;
+    }
+
+    function setScale(factor, label) {
+      state.scaleFactor = factor;
+      state.scaleLabel = label;
+      document.querySelectorAll('.scale-opt-btn').forEach(btn => {
+        const active = Number(btn.dataset.scale) === factor;
+        btn.className = active
+          ? 'scale-opt-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-violet-600 bg-violet-600 text-white'
+          : 'scale-opt-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700';
+      });
+      updateScaleSim();
+    }
+
+    function updateScaleSim() {
+      const real = Number(document.getElementById('scale-real').value);
+      const drawn = Math.round(real * state.scaleFactor * 10) / 10;
+      document.getElementById('scale-real-val').textContent = `${real} mm`;
+      document.getElementById('scale-drawn-val').textContent = `${drawn} mm`;
+      document.getElementById('scale-drawn-desc').textContent = `${real}mm × ${state.scaleLabel}`;
+      document.getElementById('scale-dim-val').textContent = `${real}`;
+    }
+
+    /* =====================================================================
+       5. 탭 3: 1분 암기카드 (플래시카드)
+       ===================================================================== */
+    function getFilteredCards() {
+      const ordered = state.cardOrder.map(id => FLASHCARDS.find(c => c.id === id));
+      if (state.cardFilter === 'review') {
+        return ordered.filter(c => !state.masteredCards[c.id]);
+      }
+      return ordered;
+    }
+
+    function setCardFilter(filter) {
+      state.cardFilter = filter;
+      state.cardIdx = 0;
+      state.isFlipped = false;
+      document.getElementById('card-filter-all').className = filter === 'all'
+        ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white'
+        : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      document.getElementById('card-filter-review').className = filter === 'review'
+        ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white'
+        : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      renderFlashcard();
+    }
+
+    function shuffleCards() {
+      for (let i = state.cardOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.cardOrder[i], state.cardOrder[j]] = [state.cardOrder[j], state.cardOrder[i]];
+      }
+      state.cardIdx = 0;
+      state.isFlipped = false;
+      renderFlashcard();
+    }
+
+    function flipCard() {
+      state.isFlipped = !state.isFlipped;
+      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', state.isFlipped);
+    }
+
+    function markCard(mastered) {
+      const list = getFilteredCards();
+      if (list.length === 0) return;
+      const current = list[state.cardIdx];
+      state.masteredCards[current.id] = mastered;
+      saveState();
+      updateHeaderStats();
+
+      const nextList = getFilteredCards();
+      if (state.cardFilter === 'review' && mastered) {
+        if (state.cardIdx >= nextList.length) state.cardIdx = 0;
+      } else {
+        state.cardIdx = (state.cardIdx + 1) % Math.max(1, nextList.length);
+      }
+      state.isFlipped = false;
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      const list = getFilteredCards();
+      if (list.length === 0) return;
+      state.cardIdx = (state.cardIdx - 1 + list.length) % list.length;
+      state.isFlipped = false;
+      renderFlashcard();
+    }
+
+    function nextCard() {
+      const list = getFilteredCards();
+      if (list.length === 0) return;
+      state.cardIdx = (state.cardIdx + 1) % list.length;
+      state.isFlipped = false;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const masteredCount = Object.values(state.masteredCards).filter(Boolean).length;
+      document.getElementById('card-mastered-count').textContent = masteredCount;
+      document.getElementById('review-card-count').textContent = FLASHCARDS.length - masteredCount;
+
+      const list = getFilteredCards();
+      const emptyEl = document.getElementById('flashcard-empty');
+      const stageEl = document.getElementById('flashcard-stage');
+
+      if (list.length === 0) {
+        emptyEl.classList.remove('hidden');
+        stageEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      stageEl.classList.remove('hidden');
+
+      if (state.cardIdx >= list.length) state.cardIdx = 0;
+      const card = list[state.cardIdx];
+
+      const unitNum = String(card.unit || '').trim().charAt(0);
+      const printLabel = UNIT_PRINT_SHEETS[unitNum] || '';
+      const printBadge = document.getElementById('card-print-badge');
+      printBadge.textContent = printLabel;
+      printBadge.classList.toggle('hidden', !printLabel);
+
+      document.getElementById('card-category-badge').textContent = card.unit;
+      document.getElementById('card-index-label').textContent = `${state.cardIdx + 1} / ${list.length}`;
+      document.getElementById('card-front-text').textContent = card.front;
+      document.getElementById('card-back-text').innerHTML = card.back.replace(/\n/g, '<br/>');
+      document.getElementById('card-tip-text').textContent = `💡 암기 팁: ${card.tip}`;
+      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', state.isFlipped);
+    }
+
+    /* =====================================================================
+       6. 초기화
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateHeaderStats();
+      updateCalorieCalc();
+      updateScaleSim();
+      renderFlashcard();
+    });
+  </script>
+</body>
+</html>

@@ -12,6 +12,7 @@
       <div>
         <h1>까까 기가 기말 예상문제집 · 용곡중 1학년</h1>
         <p>기술·가정 시험 12월 16일(수) 2교시 · Ⅱ. 청소년의 의식주 생활과 건강 / Ⅴ. 재료와 제품 설계 및 제작</p>
+        <p><a class="note-link" href="note.html">📘 기가선생 찍어줌 요약노트 · 1분 암기카드 →</a></p>
       </div>
       <span class="header-status" id="examStatus">시험지 대기</span>
     </header>
@@ -61,6 +62,14 @@
           </label>
         </section>
 
+        <section class="control-section switch-row">
+          <div><h2>선생님 찍어줌만</h2><p>끄면 세트의 60%가 찍어준 문제</p></div>
+          <label class="switch">
+            <input type="checkbox" id="teacherOnly" aria-label="기가선생 찍어줌 문항만 출제">
+            <span aria-hidden="true"></span>
+          </label>
+        </section>
+
         <section class="control-section">
           <label class="field-label" for="seedInput">시험지 번호 (seed)</label>
           <input class="text-input" id="seedInput" type="text" inputmode="numeric" autocomplete="off">
@@ -106,6 +115,7 @@
   <script src="subjects/techhome.js"></script>
   <script src="subjects/techhome-print.js"></script>
   <script src="subjects/techhome-extra.js"></script>
+  <script src="subjects/techhome-teacher.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
