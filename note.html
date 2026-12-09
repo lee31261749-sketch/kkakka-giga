@@ -49,20 +49,21 @@
       animation: fadeIn 0.25s ease-out forwards;
     }
 
-    /* 인쇄(PDF): 핵심 요약노트만 A4로 */
+    /* 인쇄(PDF): 요약노트만, 여백 0 — 1단원 한 장 / 2+3단원 한 장 / 4~5단원 / 6단원 */
     @media print {
-      @page { size: A4; margin: 9mm; }
+      @page { size: A4; margin: 0; }
       html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       body { background: #fff !important; }
-      header { position: static !important; box-shadow: none !important; border: 0 !important; }
-      header a[href="./"], header nav, header button, div:has(> #header-card-stat), div:has(> #header-total-pct),
-      #study-filter-bar, #panel-cards, #reset-modal, footer { display: none !important; }
+      header, #study-filter-bar, #panel-cards, #reset-modal, footer { display: none !important; }
+      main { padding: 3mm !important; max-width: none !important; }
       #panel-study { display: block !important; }
       #panel-study [data-study-unit] { display: block !important; }
       .animate-fade-in { animation: none !important; }
-      main { padding-top: 0 !important; }
-      #panel-study .rounded-2xl, #panel-study .rounded-xl, #panel-study table, #panel-study tr { break-inside: avoid; }
-      #panel-study h2 { break-after: avoid; }
+      [data-study-unit="u2"], [data-study-unit="u4"], [data-study-unit="u6"] { break-before: page; margin-top: 0 !important; }
+      /* 한 장에 들어가게 축소 */
+      [data-study-unit="u1"] { zoom: .82; }
+      [data-study-unit="u2"], [data-study-unit="u3"] { zoom: .84; }
+      #panel-study tr { break-inside: avoid; }
     }
   </style>
 </head>
